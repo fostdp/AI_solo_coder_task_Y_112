@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大气气溶胶新粒子生成模拟</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>大气气溶胶新粒子生成模拟</h1>
+            <p class="subtitle">气态前体物 → 分子团簇 → 纳米颗粒</p>
+        </header>
+
+        <div class="main-content">
+            <div class="control-panel">
+                <div class="panel-section">
+                    <h2>参数控制</h2>
+                    
+                    <div class="control-group">
+                        <label for="h2so4-slider">硫酸 (H₂SO₄) 浓度</label>
+                        <input type="range" id="h2so4-slider" min="1e6" max="1e9" value="5e7" step="1e6">
+                        <span id="h2so4-value" class="value-display">5.0e7 cm⁻³</span>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="nh3-slider">氨 (NH₃) 浓度</label>
+                        <input type="range" id="nh3-slider" min="1e6" max="1e10" value="1e8" step="1e6">
+                        <span id="nh3-value" class="value-display">1.0e8 cm⁻³</span>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="temp-slider">温度</label>
+                        <input type="range" id="temp-slider" min="250" max="310" value="298" step="1">
+                        <span id="temp-value" class="value-display">298 K</span>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="speed-slider">模拟速度</label>
+                        <input type="range" id="speed-slider" min="0.1" max="3" value="1" step="0.1">
+                        <span id="speed-value" class="value-display">1.0x</span>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h2>计算结果</h2>
+                    <div class="result-item">
+                        <span class="label">临界核半径:</span>
+                        <span id="critical-radius" class="result-value">-- nm</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">成核速率:</span>
+                        <span id="nucleation-rate" class="result-value">-- cm⁻³s⁻¹</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">粒子数浓度:</span>
+                        <span id="number-concentration" class="result-value">-- cm⁻³</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">表面积浓度:</span>
+                        <span id="surface-concentration" class="result-value">-- μm²cm⁻³</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">体积浓度:</span>
+                        <span id="volume-concentration" class="result-value">-- μm³cm⁻³</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">几何平均粒径:</span>
+                        <span id="geo-mean-diameter" class="result-value">-- nm</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">成核模型:</span>
+                        <span id="nucleation-model" class="result-value">--</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">表面张力:</span>
+                        <span id="surface-tension" class="result-value">-- N/m</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">水饱和蒸气压:</span>
+                        <span id="water-sat-pressure" class="result-value">-- kPa</span>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h2>控制</h2>
+                    <div class="button-group">
+                        <button id="start-btn" class="btn btn-primary">开始模拟</button>
+                        <button id="pause-btn" class="btn btn-secondary">暂停</button>
+                        <button id="reset-btn" class="btn btn-warning">重置</button>
+                    </div>
+                    <div class="button-group">
+                        <button id="snapshot-btn" class="btn btn-success">保存快照</button>
+                        <button id="history-btn" class="btn btn-info">查看历史</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="simulation-area">
+                <div class="canvas-container">
+                    <canvas id="simulation-canvas"></canvas>
+                    <div class="canvas-legend">
+                        <div class="legend-item">
+                            <div class="legend-color h2so4-color"></div>
+                            <span>H₂SO₄ 分子</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color nh3-color"></div>
+                            <span>NH₃ 分子</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color cluster-color"></div>
+                            <span>分子团簇</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color particle-color"></div>
+                            <span>纳米颗粒</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>粒径分布</h3>
+                    <canvas id="chart-canvas"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h3>粒径分布演化</h3>
+                    <canvas id="evolution-canvas"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h3>成核速率与数浓度实时趋势</h3>
+                    <canvas id="timeseries-canvas"></canvas>
+                </div>
+
+                <div class="control-row">
+                    <button id="record-btn" class="btn btn-info">开始记录</button>
+                    <button id="clear-timeseries-btn" class="btn btn-warning">清除趋势</button>
+                    <span id="simulation-time" class="time-display">模拟时间: 0.0 s</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="history-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>历史快照</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="history-list" class="history-list"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="clear-history-btn" class="btn btn-danger">清空历史</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="physics.js"></script>
+    <script src="simulation.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
